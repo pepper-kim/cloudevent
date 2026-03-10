@@ -1,0 +1,90 @@
+plugins {
+    id 'java'
+    id 'application'
+    id 'com.google.protobuf' version '0.9.4'
+}
+
+application {
+    mainClass = 'com.example.App'
+}
+
+group = 'com.example'
+version = '1.0.0-SNAPSHOT'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+repositories {
+    mavenCentral()
+    maven { url 'https://packages.confluent.io/maven/' }
+}
+
+ext {
+    cloudeventsVersion = '4.0.1'
+    protobufVersion = '3.25.5'
+    kafkaVersion = '3.7.0'
+    confluentVersion = '7.6.0'
+    dropwizardVersion = '4.0.7'
+    testcontainersVersion = '1.19.7'
+}
+
+dependencies {
+    // CloudEvents
+    implementation "io.cloudevents:cloudevents-core:${cloudeventsVersion}"
+    implementation "io.cloudevents:cloudevents-protobuf:${cloudeventsVersion}"
+    implementation "io.cloudevents:cloudevents-kafka:${cloudeventsVersion}"
+
+    // Protobuf
+    implementation "com.google.protobuf:protobuf-java:${protobufVersion}"
+    implementation "com.google.protobuf:protobuf-java-util:${protobufVersion}"
+
+    // Kafka
+    implementation "org.apache.kafka:kafka-clients:${kafkaVersion}"
+
+    // Confluent Schema Registry
+    implementation "io.confluent:kafka-protobuf-serializer:${confluentVersion}"
+
+    // Dropwizard
+    implementation "io.dropwizard:dropwizard-core:${dropwizardVersion}"
+
+    // Guice
+    implementation 'com.google.inject:guice:7.0.0'
+
+    // Test
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testImplementation 'org.assertj:assertj-core:3.25.3'
+
+    // Testcontainers
+    testImplementation "org.testcontainers:testcontainers:${testcontainersVersion}"
+    testImplementation "org.testcontainers:kafka:${testcontainersVersion}"
+    testImplementation "org.testcontainers:junit-jupiter:${testcontainersVersion}"
+}
+
+protobuf {
+    protoc {
+        artifact = "com.google.protobuf:protoc:${protobufVersion}"
+    }
+}
+
+test {
+    useJUnitPlatform {
+        excludeTags 'integration'
+    }
+}
+
+tasks.register('integrationTest', Test) {
+    description = 'Runs integration tests with Testcontainers (requires Docker)'
+    group = 'verification'
+    useJUnitPlatform {
+        includeTags 'integration'
+    }
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    shouldRunAfter test
+}

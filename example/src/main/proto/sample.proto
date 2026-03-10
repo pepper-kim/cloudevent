@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package com.example;
+
+option java_package = "com.example.proto";
+option java_outer_classname = "SampleProtos";
+
+// 샘플 주문 이벤트 메시지
+message OrderEvent {
+    string order_id = 1;
+    string customer_name = 2;
+    double total_amount = 3;
+    repeated string items = 4;
+}
+
+// 샘플 사용자 이벤트 메시지
+message UserEvent {
+    string user_id = 1;
+    string email = 2;
+    string action = 3;
+}

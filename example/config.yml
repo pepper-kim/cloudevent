@@ -1,0 +1,10 @@
+server:
+  applicationConnectors:
+    - type: http
+      port: 8080
+
+kafka:
+  bootstrapServers: localhost:9092
+  schemaRegistryUrl: http://localhost:8081
+  contentMode: binary
+  serviceName: orders-service
