@@ -4,6 +4,39 @@
 
 ---
 
+## 용어 정리
+
+```json
+{
+  "specversion": "1.0",                ──┐
+  "id": "evt-001",                      │ Core attributes (Layer 1)
+  "source": "/orders-service",          │ 기본 명세에서 정의한 필수/선택 속성
+  "type": "com.channel.order.created",  │
+  "time": "2025-03-07T10:00:00Z",      ──┘
+                                              ┐
+  "traceparent": "00-abc123...",              │ Extension attributes (Layer 2)
+  "partitionkey": "customer-42",             ┘ 유스케이스별 추가 메타데이터
+
+  "datacontenttype": "application/json",
+  "data": {                            ──┐
+    "orderId": "12345",                  │ Event data
+    "amount": 50000                      │ 이벤트의 실제 페이로드 (context attribute가 아님)
+  }                                    ──┘
+}
+```
+
+- **Context attributes** = Core attributes + Extension attributes. CloudEvents의 모든 메타데이터를 통칭한다.
+- **Binary Mode**: context attributes를 프로토콜 헤더에, data를 본문에 분리하여 전송한다.
+- **Structured Mode**: 위 JSON처럼 context attributes + data를 하나의 객체로 본문에 함께 전송한다.
+
+---
+
+## 현재 채널 백엔드에서의 제약
+
+CloudEvents 스펙은 `source + id` 조합으로 이벤트의 전역 유일성을 보장해야 한다. 현재 채널 백엔드는 이 유일성 요건을 충족하는 구조가 아니므로, CloudEvents를 그대로 도입할 수 없다. 이 문서는 향후 도입을 위한 기술 레퍼런스로 작성되었다.
+
+---
+
 ## 1. Binary vs Structured Mode 선택 기준
 
 ### 1.1 원칙
